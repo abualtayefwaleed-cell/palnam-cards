@@ -4,7 +4,7 @@
       "$roomId": {
         "meta": {
           ".read": "auth != null",
-          ".write": "auth != null && (!data.exists() ? newData.child('hostUid').val() == auth.uid : data.child('hostUid').val() == auth.uid)"
+          ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() == auth.uid) || (data.exists() && data.child('hostUid').val() == auth.uid))"
         },
         "public": {
           ".read": "auth != null",
