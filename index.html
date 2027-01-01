@@ -55,16 +55,17 @@ function render(d){
  const current=(d.players||[]).find(p=>p.id===d.turnPlayerId)||(d.players||[]).find(p=>p.name===d.turnPlayerName)||(d.players||[])[0];
  const turnName=d.turnPlayerName||current?.name||'Unknown player',isMine=current?.id===uid;
  $('turnInfo').textContent=d.phase!=='playing'?(d.phase==='gameover'?'GAME OVER — '+(d.winnerName||'Winner')+' wins! '+(d.loserName||'A player')+' reached 200 points.':'Round finished.'):'TURN: '+turnName+(isMine?' — YOUR TURN':' — waiting for '+turnName)+(d.turnTookTrash&&isMine?' — play your cards now.':'');
- $('endTurn').style.display='none';
+ const endTurnButton=$('endTurn');if(endTurnButton)endTurnButton.style.display='none';
  const take=$('takeTrash'),play=$('play'),calling=$('calling'),finish=$('finish');
  if(take)take.disabled=!isMine||!!d.turnTookTrash||!!d.turnPlayed||d.phase!=='playing';
  if(play)play.disabled=!isMine||!!d.turnPlayed||d.phase!=='playing';
  if(calling)calling.disabled=d.phase!=='playing';
  if(finish)finish.disabled=d.phase!=='playing';
- $('restartBox').classList.toggle('hide',d.phase!=='ended'&&d.phase!=='gameover');
- $('nextRoundControls').style.display=d.phase==='ended'?'block':'none';
- $('newGame').classList.toggle('hide',d.phase!=='gameover');
- $('revealed').classList.toggle('hide',!d.revealedHands);
+ const restartBox=$('restartBox'),nextRoundControls=$('nextRoundControls'),newGameButton=$('newGame'),revealedBox=$('revealed');
+ if(restartBox)restartBox.classList.toggle('hide',d.phase!=='ended'&&d.phase!=='gameover');
+ if(nextRoundControls){nextRoundControls.style.display=d.phase==='ended'?'block':'none';if(d.phase==='ended'){const nextTarget=$('nextTarget');if(nextTarget)nextTarget.value=String(Number(d.target)===10?20:10)}}
+ if(newGameButton)newGameButton.classList.toggle('hide',d.phase!=='gameover');
+ if(revealedBox)revealedBox.classList.toggle('hide',!d.revealedHands);
  $('allHands').innerHTML='';
  if(d.revealedHands)d.players.forEach(p=>{let wrap=document.createElement('div');wrap.style.marginBottom='12px';let title=document.createElement('p');title.className='muted';title.textContent=p.name+' · '+total(d.revealedHands[p.id]||[])+' points';wrap.appendChild(title);let row=document.createElement('div');row.className='cards';(d.revealedHands[p.id]||[]).forEach(c=>row.appendChild(cardEl(c)));wrap.appendChild(row);$('allHands').appendChild(wrap)});
  log(d.log||'');
