@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Palnam Cards",
+  "short_name": "Palnam Cards",
+  "description": "Play Palnam Cards with friends in real time.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071b15",
+  "theme_color": "#12382c",
+  "icons": [
+    {
+      "src": "icons/palnam-card.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
