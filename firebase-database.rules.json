@@ -1,5 +1,19 @@
 {
   "rules": {
+    "players": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "invitations": {
+      "$toUid": {
+        ".read": "auth != null && auth.uid == $toUid",
+        "$inviteId": {
+          ".write": "auth != null && ((auth.uid == newData.child('fromUid').val() && !data.exists()) || auth.uid == $toUid)"
+        }
+      }
+    },
     "rooms": {
       "$roomId": {
         "meta": {
