@@ -14,7 +14,8 @@
           ".read": "auth != null && auth.uid == root.child('rooms').child($roomId).child('meta').child('hostUid').val()",
           "$uid": {
             ".read": "auth != null && (auth.uid == $uid || auth.uid == root.child('rooms').child($roomId).child('meta').child('hostUid').val())",
-            ".write": "auth != null && (auth.uid == $uid || auth.uid == root.child('rooms').child($roomId).child('meta').child('hostUid').val())"
+            ".write": "auth != null && (auth.uid == $uid || auth.uid == root.child('rooms').child($roomId).child('meta').child('hostUid').val())",
+            "write": "auth != null && auth.uid == root.child('rooms').child($roomId).child('meta').child('hostUid').val()"
           }
         },
         "hostPrivate": {
