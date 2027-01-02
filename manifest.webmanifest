@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Palnam Cards",
-  "short_name": "Palnam Cards",
-  "description": "Play Palnam Cards with friends in real time.",
+  "name": "Calling Cards",
+  "short_name": "Calling Cards",
+  "description": "Play Calling Cards with friends in real time.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
