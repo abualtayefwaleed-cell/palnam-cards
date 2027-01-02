@@ -98,6 +98,15 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(
 const makeDeck=()=>shuffle(suits.flatMap(s=>ranks.map(r=>({id:s+r,suit:s,rank:r}))));
 const value=c=>c.rank==='A'?1:['J','Q','K'].includes(c.rank)?10:Number(c.rank),total=h=>h.reduce((s,c)=>s+value(c),0);
 const roomBase=()=>db.ref('rooms/'+roomId);
+let guestAuthPromise=null;
+async function ensurePlayableUser(){
+ await persistenceReady;
+ if(auth.currentUser)return auth.currentUser;
+ if(!guestAuthPromise){
+  guestAuthPromise=auth.signInAnonymously().then(cred=>cred.user).finally(()=>{guestAuthPromise=null;});
+ }
+ return await guestAuthPromise;
+}
 function cardEl(c,click){let d=document.createElement('div');d.className='card '+('♥♦'.includes(c.suit)?'red':'');d.innerHTML='<div class="corner">'+c.rank+c.suit+'</div><div class="center">'+c.suit+'</div><div class="corner bottom">'+c.rank+c.suit+'</div>';if(click)d.onclick=click;return d}
 function stopListeners(){if(publicRef)publicRef.off();if(handRef)handRef.off();if(joinRef)joinRef.off();if(actionRef)actionRef.off();hostListeners.forEach(x=>x.ref.off('child_added',x.fn));hostListeners=[]}
 function publicData(){return {phase:state.phase,target:state.target,round:state.round,deckCount:state.deck.length,trash:state.trash,turnPlayerId:state.players[state.turnIndex||0]?.id||null,turnPlayerName:state.players[state.turnIndex||0]?.name||'Unknown player',winnerName:state.winnerName||'',loserName:state.loserName||'',turnDrawn:!!state.turnDrawn,turnPlayed:!!state.turnPlayed,turnTookTrash:!!state.turnTookTrash,history:state.history||[],players:state.players.map(p=>({id:p.id,name:p.name,count:p.hand.length,score:p.score,roundPoints:p.roundPoints||0})),log:state.log,result:state.result||'',revealedHands:(state.phase==='ended'||state.phase==='gameover')?Object.fromEntries(state.players.map(p=>[p.id,p.hand])):null}}
@@ -160,12 +169,13 @@ async function handleJoin(s){
  }catch(e){status('Could not approve join request: '+(e.code||e.message));log('Host join diagnostic: '+(e.code||'no error code')+' · '+e.message)}
 }
 async function handleRemoteAction(s){if(!host||!state)return;const pid=s.key;const requests=s.val()||{};for(const [key,action] of Object.entries(requests)){if(action&&(state.phase==='playing'||(action.kind==='restart'&&state.phase==='ended')||(action.kind==='newGame'&&state.phase==='gameover')))await hostAction(action,pid);await s.ref.child(key).remove()}}
-async function createRoom(){const activeUser=auth.currentUser;if(activeUser?.uid)uid=activeUser.uid;const name=myPlayerName||activeUser?.displayName||$('playerName').value.trim();if(!name){status('Enter your player name first.');return}if(!activeUser?.uid){status('Firebase sign-in is not ready. Please sign in again or refresh the page.');return}uid=activeUser.uid;stopListeners();host=true;roomId=db.ref('rooms').push().key;state={phase:'lobby',target:10,round:1,turnIndex:0,turnDrawn:false,turnPlayed:false,turnTookTrash:false,history:[],players:[{id:uid,name,hand:[],score:0,roundPoints:0}],deck:[],trash:[],log:'Waiting for players.',result:''};hostPrivateRef=roomBase().child('hostPrivate');try{await roomBase().child('meta').set({hostUid:uid,createdAt:Date.now(),status:'lobby'});await persist();const inviteUrl=new URL(location.href);inviteUrl.hash='';inviteUrl.searchParams.set('room',roomId);$('invite').value=inviteUrl.toString();$('inviteBox').classList.remove('hide');$('hostSetup').classList.add('hide');$('joinBox').classList.add('hide');$('manualJoin').classList.add('hide');$('lobby').classList.remove('hide');$('game').classList.add('hide');attachHostListeners();status('Room created · waiting for players');updateLobby(state.players);renderDirectory()}catch(e){status('Create failed: '+e.message)}}
+async function createRoom(){let activeUser;try{status('Preparing guest session…');activeUser=await ensurePlayableUser();}catch(e){status('Could not start guest play: '+(e.code||e.message));return}if(activeUser?.uid)uid=activeUser.uid;const name=myPlayerName||activeUser?.displayName||$('playerName').value.trim();if(!name){status('Enter your player name first.');return}uid=activeUser.uid;stopListeners();host=true;roomId=db.ref('rooms').push().key;state={phase:'lobby',target:10,round:1,turnIndex:0,turnDrawn:false,turnPlayed:false,turnTookTrash:false,history:[],players:[{id:uid,name,hand:[],score:0,roundPoints:0}],deck:[],trash:[],log:'Waiting for players.',result:''};hostPrivateRef=roomBase().child('hostPrivate');try{await roomBase().child('meta').set({hostUid:uid,createdAt:Date.now(),status:'lobby'});await persist();const inviteUrl=new URL(location.href);inviteUrl.hash='';inviteUrl.searchParams.set('room',roomId);$('invite').value=inviteUrl.toString();$('inviteBox').classList.remove('hide');$('hostSetup').classList.add('hide');$('joinBox').classList.add('hide');$('manualJoin').classList.add('hide');$('lobby').classList.remove('hide');$('game').classList.add('hide');attachHostListeners();status('Room created · waiting for players');updateLobby(state.players);renderDirectory()}catch(e){status('Create failed: '+e.message)}}
 async function joinRoom(id){
- const activeUser=auth.currentUser;if(activeUser?.uid)uid=activeUser.uid;
+ let activeUser;try{status('Preparing guest session…');activeUser=await ensurePlayableUser();}catch(e){status('Could not start guest play: '+(e.code||e.message));return}
+ if(activeUser?.uid)uid=activeUser.uid;
  const name=myPlayerName||activeUser?.displayName||$('playerName').value.trim();
  if(!name){status('Enter your player name first.');return}
- if(!activeUser?.uid){status('Firebase sign-in is not ready. Please sign in again or refresh the page.');return}uid=activeUser.uid;
+ uid=activeUser.uid;
  if(!id){status('Invitation link is missing its room ID. Ask the host to copy the link again.');return}
  roomId=id;host=false;stopListeners();status('Checking room…');
  try{
