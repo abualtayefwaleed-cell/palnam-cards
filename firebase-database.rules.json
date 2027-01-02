@@ -47,6 +47,18 @@
           }
         }
       }
+    },
+    "roomCodes": {
+      ".read": "auth != null",
+      "$code": {
+        ".write": "auth != null && !data.exists() && auth.uid == root.child('rooms').child(newData.val()).child('meta').child('hostUid').val()"
+      }
+    },
+    "roomDirectory": {
+      ".read": "auth != null",
+      "$roomId": {
+        ".write": "auth != null && auth.uid == root.child('rooms').child($roomId).child('meta').child('hostUid').val()"
+      }
     }
   }
 }
