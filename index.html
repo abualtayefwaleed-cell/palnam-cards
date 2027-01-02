@@ -270,7 +270,7 @@ async function resumeCurrentGame(){
   const base=roomBase();const [metaSnap,pubSnap]=await Promise.all([base.child('meta').once('value'),base.child('public').once('value')]);
   if(!metaSnap.exists()||!pubSnap.exists())throw new Error('This room is no longer available.');
   const meta=metaSnap.val(),pub=pubSnap.val();const me=(pub.players||[]).find(p=>p.id===uid);
-  if(meta.hostUid===uid){await restoreHost(pub);$('homeButton').classList.remove('hide');$('homeButton').textContent='Home';status('Returned to your game as host.');return}
+  if(meta.hostUid===uid){$('resumePanel').classList.add('hide');await restoreHost(pub);$('homeButton').classList.remove('hide');$('homeButton').textContent='Home';status('Returned to your game as host.');return}
   if(!me)throw new Error('This browser is not a player in that room. Use the invitation code or link to join.');
   host=false;spectator=false;roomCode=meta.code||'';window.myHand=[];
   publicRef=base.child('public');handRef=base.child('hands/'+uid);
