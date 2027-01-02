@@ -151,7 +151,7 @@ function render(d){
  if(nextRoundControls){nextRoundControls.style.display=d.phase==='ended'?'block':'none';if(d.phase==='ended'){const nextTarget=$('nextTarget');if(nextTarget)nextTarget.value=String(Number(d.target)===10?20:10)}}
  if(gameOverActions)gameOverActions.classList.toggle('hide',d.phase!=='gameover');
  if(newGameButton)newGameButton.classList.toggle('hide',d.phase!=='gameover');
- if(endGameButton){endGameButton.classList.toggle('hide',!host||d.phase!=='playing');endGameButton.disabled=!host||d.phase!=='playing'}
+ if(endGameButton){endGameButton.classList.toggle('hide',d.phase!=='playing');endGameButton.disabled=d.phase!=='playing'}
  if(revealedBox)revealedBox.classList.toggle('hide',!d.revealedHands);
  $('allHands').innerHTML='';
  if(d.revealedHands)d.players.forEach(p=>{let wrap=document.createElement('div');wrap.style.marginBottom='12px';let title=document.createElement('p');title.className='muted';title.textContent=p.name+' · '+total(d.revealedHands[p.id]||[])+' points';wrap.appendChild(title);let row=document.createElement('div');row.className='cards';(d.revealedHands[p.id]||[]).forEach(c=>row.appendChild(cardEl(c)));wrap.appendChild(row);$('allHands').appendChild(wrap)});
